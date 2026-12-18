@@ -315,20 +315,30 @@ func appendOriginalToComment(comment, pin string) string {
 }
 
 // extractOriginalFromComment pulls the originally pinned value from the comment
-// on the string.
+// on the string. It returns the pinned value and the remaining comment, which
+// includes any text before and after the ratchet reference.
 func extractOriginalFromComment(comment string) (string, string) {
-	_, rest, ok := strings.Cut(comment, ratchetPrefix)
+	before, after, ok := strings.Cut(comment, ratchetPrefix)
 	if !ok {
 		return "", comment
 	}
 
-	parts := strings.SplitN(rest, " ", 2)
-	switch len(parts) {
-	case 1:
-		return parts[0], ""
-	case 2:
-		return parts[0], parts[1]
+	original, after, _ := strings.Cut(after, " ")
+
+	// Pin appends the reference after any existing comment (e.g. "# my comment
+	// ratchet:foo@v1"), so keep the text that precedes it. A bare "#" is only
+	// the comment marker and carries no content.
+	before = strings.TrimSpace(before)
+	if before == "#" {
+		before = ""
+	}
+
+	switch {
+	case before == "":
+		return original, after
+	case after == "":
+		return original, before
 	default:
-		panic(fmt.Sprintf("impossible number of parts to extract %q", rest))
+		return original, before + " " + after
 	}
 }

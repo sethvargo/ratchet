@@ -731,6 +731,11 @@ func TestUnpin(t *testing.T) {
 			exp:  `uses: "my/repo@v0" # this is a code comment`,
 		},
 		{
+			name: "uses_comment_before_ratchet",
+			in:   `uses: "my/repo@abcd1234" # this is a code comment ratchet:my/repo@v0`,
+			exp:  `uses: "my/repo@v0" # this is a code comment`,
+		},
+		{
 			name: "multiple_uses",
 			in: `
 - uses: "my/repo@abcd1234" # ratchet:my/repo@v0 comment
@@ -804,6 +809,11 @@ func TestAppendOriginalToComment(t *testing.T) {
 			in:   "ratchet:zip/zap@v2 this is a code comment",
 			exp:  "this is a code comment ratchet:foo/bar@v1",
 		},
+		{
+			name: "already_pinned_with_leading_comment",
+			in:   "# this is a code comment ratchet:zip/zap@v2",
+			exp:  "# this is a code comment ratchet:foo/bar@v1",
+		},
 	}
 
 	for _, tc := range cases {
@@ -868,6 +878,18 @@ func TestExtractOriginalFromComment(t *testing.T) {
 			in:      "ratchet:foo/bar@v3 this is a code comment",
 			extract: "foo/bar@v3",
 			rest:    "this is a code comment",
+		},
+		{
+			name:    "comment_before_prefix",
+			in:      "# this is a code comment ratchet:foo/bar@v3",
+			extract: "foo/bar@v3",
+			rest:    "# this is a code comment",
+		},
+		{
+			name:    "comment_around_prefix",
+			in:      "# before ratchet:foo/bar@v3 after",
+			extract: "foo/bar@v3",
+			rest:    "# before after",
 		},
 	}
 

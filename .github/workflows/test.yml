@@ -15,7 +15,6 @@ concurrency:
 
 permissions:
   contents: 'read'
-  statuses: 'write'
 
 jobs:
   lint:
@@ -27,7 +26,7 @@ jobs:
       fail-fast: false
     runs-on: '${{ matrix.os }}'
     steps:
-      - uses: 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0' # ratchet:actions/checkout@v7
+      - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' # ratchet:actions/checkout@v7
 
       - uses: './'
         with:
@@ -36,9 +35,9 @@ jobs:
   test:
     runs-on: 'ubuntu-latest'
     steps:
-      - uses: 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0' # ratchet:actions/checkout@v7
+      - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' # ratchet:actions/checkout@v7
 
-      - uses: 'actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e' # ratchet:actions/setup-go@v7
+      - uses: 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' # ratchet:actions/setup-go@v7
         with:
           go-version-file: 'go.mod'
 

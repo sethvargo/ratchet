@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 )
 
 // testActionsClient returns a github client pointed at the given test server.

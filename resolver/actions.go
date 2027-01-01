@@ -11,8 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/go-github/v89/github"
-	"golang.org/x/oauth2"
+	"github.com/google/go-github/v94/github"
 )
 
 var (
@@ -35,15 +34,11 @@ type Actions struct {
 
 // NewActions creates a new resolver for GitHub Actions.
 func NewActions(ctx context.Context) (*Actions, error) {
-	httpClient := &http.Client{}
-	if ActionsToken != "" {
-		ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: ActionsToken})
-		httpClient = oauth2.NewClient(ctx, ts)
-	}
-	httpClient.Timeout = 10 * time.Second
-
 	opts := []github.ClientOptionsFunc{
-		github.WithHTTPClient(httpClient),
+		github.WithTimeout(10 * time.Second),
+	}
+	if ActionsToken != "" {
+		opts = append(opts, github.WithAuthToken(ActionsToken))
 	}
 	if ActionsBaseURL != "" {
 		opts = append(opts, github.WithEnterpriseURLs(ActionsBaseURL, ActionsUploadURL))
@@ -317,9 +312,8 @@ type GitHubRef struct {
 func (g *Actions) listVersionTags(ctx context.Context, owner, repo string) ([]string, error) {
 	var tags []string
 	for page := 1; ; {
-		// v89's typed ListMatchingRefs no longer accepts pagination options and
-		// only returns the first page, so issue the request directly to page
-		// through all matching tags.
+		// The typed ListMatchingRefs takes no pagination options and returns only
+		// the first page, so issue the request directly to get every tag.
 		u := fmt.Sprintf("repos/%s/%s/git/matching-refs/tags/v?per_page=100&page=%d", owner, repo, page)
 		req, err := g.client.NewRequest(ctx, http.MethodGet, u, nil)
 		if err != nil {

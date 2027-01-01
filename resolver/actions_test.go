@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 )
 
 func TestActions_Resolve(t *testing.T) {
